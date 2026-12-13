@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Code: `code.tls-verify-off` now also reports .NET's `ServerCertificateCustomValidationCallback`
+  set to a callback that returns `true`, and any use of
+  `HttpClientHandler.DangerousAcceptAnyServerCertificateValidator`. A callback that checks the
+  `SslPolicyErrors` stays quiet (#409 by @emreocell).
 - Code: `code.path-traversal` now also reports a request value inside a `path.join(...)` or
   `path.resolve(...)` that is the first argument of `sendFile`, `readFile` and the others, like
   `res.sendFile(path.join(__dirname, req.query.name))`. The `root:` option, a join of fixed parts and
@@ -22,6 +26,34 @@
 - Code: `code.debug-enabled` now also reads PHP: `ini_set('display_errors', ...)` set to `1`, `'On'`,
   `true`, `'stdout'` or `'stderr'`. `'0'`, a value read from the environment and `log_errors` stay
   quiet (#477 by @cykaan).
+- Code: `code.weak-cipher` now also reads PHP: `openssl_encrypt` and `openssl_decrypt` with a DES, RC2
+  or RC4 method or any `-ecb` method, like `'des-ede3-cbc'` or `'aes-128-ecb'`. AES-GCM, AES-CBC and a
+  method held in a variable stay quiet. The function name is read in any case, the cipher may be a
+  named `cipher_algo:` argument, and a first argument with commas inside a call or a string is read
+  whole (#476 by @cykaan).
+- Code: `code.weak-cipher` now also reads C#: `DES.Create()`, `TripleDES.Create()`, `RC2.Create()`,
+  their `CryptoServiceProvider` classes, and `CipherMode.ECB`. `Aes.Create()` with `CipherMode.CBC`
+  and `AesGcm` stay quiet (#475 by @cykaan).
+- Code: `code.weak-cipher` now also reads Go: `des.NewCipher`, `des.NewTripleDESCipher` and
+  `rc4.NewCipher`. `aes.NewCipher` stays quiet (#474 by @cykaan).
+- Code: `code.xss-raw-html` now also reports ERB's `<%== @value %>`, which prints the value without
+  escaping just like `raw(@value)`, also as `<%== (@value) %>`. `<%= @value %>` and the same tag
+  written inside an ERB comment (`<%# ... %>`) stay quiet (#473 by @cykaan).
+- Code: `code.open-redirect` now also reads Rails: `redirect_to params[...]` (also
+  `params.fetch(...)` and `params.require(...)`). `allow_other_host: false` (also on a later line of
+  the call, but not in a comment or a string), a route helper like
+  `post_path(params[:id])` and a fixed path stay quiet (#472 by @cykaan).
+- Code: `code.open-redirect` now also reads Java and Kotlin: `response.sendRedirect(request.getParameter(...))`
+  and a Spring view name `"redirect:" + request.getParameter(...)`, also through fields or getters
+  (`this.request`, `ctx.getRequest()`). A fixed path, `request.getContextPath() + "/home"` and the
+  same text inside a Java string or comment stay quiet (#471 by @cykaan).
+- Code: `code.open-redirect` now also reads Go: `http.Redirect(w, r, url, code)` with the url from
+  `r.URL.Query().Get(...)`, `r.FormValue(...)` or `r.PostFormValue(...)`, and Gin's and Echo's
+  `c.Redirect(code, c.Query(...))`. The writer and request may be struct fields (`h.writer`,
+  `h.req`). A fixed path and `r.URL.Path` stay quiet (#470 by @cykaan).
+- Code: `code.open-redirect` now also reads PHP: a `header('Location: ' . $_GET[...])` call, with
+  `$_GET`, `$_POST`, `$_REQUEST` or `$_COOKIE` joined right after `Location:` or interpolated into it.
+  A fixed path and a value after a fixed host stay quiet (#469 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
