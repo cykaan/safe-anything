@@ -19,6 +19,10 @@
 - Config: `config.weak-tls-version` now reports an Apache `SSLProtocol all` that names no version,
   written plain, as `+all` or quoted, since it turns TLS 1.0 and 1.1 on. `-all +TLSv1.2 +TLSv1.3`,
   `all -SSLv3 -TLSv1 -TLSv1.1` and a commented-out line stay quiet (#444 by @hemanthexe).
+- Code: `code.open-redirect` now also reads Rails: `redirect_to params[...]` (also
+  `params.fetch(...)` and `params.require(...)`). `allow_other_host: false` (also on a later line of
+  the call, but not in a comment or a string), a route helper like
+  `post_path(params[:id])` and a fixed path stay quiet (#472 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
