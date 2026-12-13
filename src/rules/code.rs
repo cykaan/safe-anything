@@ -390,7 +390,7 @@ pub static RULES: &[Rule] = &[
         "code.xss-raw-html",
         Medium,
         rb,
-        r"\braw\s*\(?\s*@|\.html_safe\b",
+        r"\braw\s*\(?\s*@|\.html_safe\b|<%==\s*\(?\s*@",
         None,
         "A value is marked as safe HTML, so Rails will not escape it (XSS if it holds user input).",
         "Let Rails escape it, or sanitize it with the sanitize helper."
@@ -884,11 +884,60 @@ pub static RULES: &[Rule] = &[
         "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
         "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
     ),
+    // PHP sends a redirect with a Location header. The request value has to follow
+    // `Location:` directly (joined with `.` or interpolated), so a fixed host or path in front
+    // of it stays quiet.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        php,
+        r#"\bheader\s*\(\s*(?:(?:'\s*(?i:location)\s*:\s*'|"\s*(?i:location)\s*:\s*")\s*\.\s*|"\s*(?i:location)\s*:\s*\{?)\$_(?:GET|POST|REQUEST|COOKIE)\b"#,
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
+    // Go: `http.Redirect(w, r, url, code)` with the url read from the request (the writer and
+    // request may be fields, like `h.w` and `h.req`), and the
+    // `c.Redirect(code, url)` form of Gin and Echo with `c.Query(...)` and the like.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        go,
+        r"\bhttp\.Redirect\(\s*[\w.]+\s*,\s*[\w.]+\s*,\s*[\w.]+\.(?:FormValue\(|PostFormValue\(|URL\.Query\(\)\.Get\()|\b\w+\.Redirect\(\s*[\w.]+\s*,\s*\w+\.(?:Query|DefaultQuery|PostForm|DefaultPostForm|QueryParam|FormValue)\(",
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
+    // Java and Kotlin servlets: `response.sendRedirect(request.getParameter(...))`, and a Spring
+    // view name built as `"redirect:" + request.getParameter(...)`. The request may be reached
+    // through fields or getters (`this.request`, `ctx.getRequest()`). In Java a match inside a
+    // string or comment is dropped in `rules.rs`.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        jvm,
+        r#"\.\s*sendRedirect\s*\(\s*\w+(?:\(\s*\))?(?:\s*\.\s*\w+(?:\(\s*\))?)*\s*\.\s*getParameter\s*\(|"redirect:"\s*\+\s*\w+(?:\(\s*\))?(?:\s*\.\s*\w+(?:\(\s*\))?)*\s*\.\s*getParameter\s*\("#,
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
+    // Rails: `redirect_to params[...]`. With `allow_other_host: false` Rails refuses another host
+    // itself, so that form stays quiet: `rails_redirect_own_host_only` reads the whole call for
+    // it, across lines, outside strings and comments.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        rb,
+        r"\bredirect_to\s*\(?\s*params\s*(?:\[|\.fetch\s*\(|\.require\s*\()",
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
     rule!(
         "code.tls-verify-off",
         Medium,
         code,
-        r#"rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|\bverify\s*=\s*False\b|InsecureSkipVerify\s*:\s*true|CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*,\s*(?:false|0)\b|['"](?:verify_peer|verify_peer_name)['"]\s*=>\s*false\b|\bClient\s*\(\s*\[[^\]]*['"]verify['"]\s*=>\s*false\b|ServerCertificateValidationCallback\s*=[^;]*=>\s*true|(?:[^=!<>]=|=>|[\w"']:)\s*(?:::)?(?:OpenSSL::SSL::VERIFY_NONE|ssl\.CERT_NONE)\b|ssl\._create_unverified_context\s*\(|\bcheck_hostname\s*=\s*False\b"#,
+        r#"rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|\bverify\s*=\s*False\b|InsecureSkipVerify\s*:\s*true|CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*,\s*(?:false|0)\b|['"](?:verify_peer|verify_peer_name)['"]\s*=>\s*false\b|\bClient\s*\(\s*\[[^\]]*['"]verify['"]\s*=>\s*false\b|ServerCertificate(?:Custom)?ValidationCallback\s*=[^;]*=>\s*true|\bDangerousAcceptAnyServerCertificateValidator\b|(?:[^=!<>]=|=>|[\w"']:)\s*(?:::)?(?:OpenSSL::SSL::VERIFY_NONE|ssl\.CERT_NONE)\b|ssl\._create_unverified_context\s*\(|\bcheck_hostname\s*=\s*False\b"#,
         None,
         "TLS certificate checks are turned off, so anyone on the network can read or change the traffic.",
         "Keep verification on; for a private CA, pass its certificate (ca / verify=path) instead of disabling checks."
@@ -919,6 +968,16 @@ pub static RULES: &[Rule] = &[
         None,
         "A weak cipher or ECB mode is used; ECB leaks patterns and DES/RC4 are broken.",
         "Use AES-GCM or ChaCha20-Poly1305 with a random nonce."
+    ),
+    // Go: the standard library's DES, triple DES and RC4 (`crypto/des`, `crypto/rc4`).
+    rule!(
+        "code.weak-cipher",
+        Medium,
+        go,
+        r"\b(?:des\s*\.\s*(?:NewCipher|NewTripleDESCipher)|rc4\s*\.\s*NewCipher)\s*\(",
+        None,
+        "A weak cipher or ECB mode is used; ECB leaks patterns and DES/RC4 are broken.",
+        "Use AES-GCM (crypto/cipher.NewGCM) or golang.org/x/crypto/chacha20poly1305."
     ),
     // C#: DES, triple DES and RC2 from System.Security.Cryptography (the `Create()` factories and
     // the older `CryptoServiceProvider` classes), and ECB mode set on any symmetric algorithm.
@@ -1436,6 +1495,86 @@ fn has_shell_list_add(visible: &str, list: &str) -> bool {
 /// Verifies receiver-bound JVM `code.command-injection` matches (`r.exec(...)` and
 /// `args.add("-c")`) against the enclosing scope so findings anchor at the sink line without
 /// cross-variable or cross-method false positives.
+static RAILS_OWN_HOST_ONLY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r",\s*allow_other_host:\s*false\b").unwrap());
+
+/// Whether the Rails `redirect_to` call whose match is `matched`, ending at `end` in `src`, passes
+/// `allow_other_host: false`. The call is read to its end: on to the next line while a bracket
+/// is open or the line ends with a comma, at most 2048 bytes. Strings and `#` comments are
+/// blanked first, so the option named in a comment or a string does not count.
+pub(crate) fn rails_redirect_own_host_only(src: &str, matched: &str, end: usize) -> bool {
+    let mut depth: i32 = 0;
+    for c in matched.chars() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            _ => {}
+        }
+    }
+    let rest = &src[end..];
+    let cut = (0..=rest.len().min(2048))
+        .rev()
+        .find(|&i| rest.is_char_boundary(i))
+        .unwrap_or(0);
+    let rest = &rest[..cut];
+    let mut code = String::with_capacity(rest.len());
+    let mut quote: Option<char> = None;
+    let mut comment = false;
+    let mut last = ',';
+    let mut chars = rest.chars();
+    while let Some(c) = chars.next() {
+        if c == '\n' {
+            comment = false;
+            if quote.is_none() && depth <= 0 && last != ',' {
+                break;
+            }
+            code.push(' ');
+            continue;
+        }
+        if comment {
+            continue;
+        }
+        if let Some(q) = quote {
+            if c == '\\' {
+                chars.next();
+            } else if c == q {
+                quote = None;
+            }
+            code.push(' ');
+            continue;
+        }
+        match c {
+            '\'' | '"' => {
+                quote = Some(c);
+                code.push(' ');
+                continue;
+            }
+            '#' => {
+                comment = true;
+                continue;
+            }
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            _ => {}
+        }
+        if !c.is_whitespace() {
+            last = c;
+        }
+        code.push(c);
+    }
+    RAILS_OWN_HOST_ONLY.is_match(&code)
+}
+
+/// Whether the ERB `<%==` tag at `at` in `src` is only text inside an ERB comment, `<%# ... %>`:
+/// the nearest `<%` before it opens a comment that no `%>` has closed yet.
+pub(crate) fn inside_erb_comment(src: &str, at: usize) -> bool {
+    let before = &src[..at];
+    match before.rfind("<%") {
+        Some(open) => before[open..].starts_with("<%#") && !before[open..].contains("%>"),
+        None => false,
+    }
+}
+
 pub(crate) fn keep_jvm_command_injection(
     file: &FileInfo,
     src: &str,
