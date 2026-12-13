@@ -326,3 +326,5 @@ web/app.js:94 code.xss-reflected
 web/app.js:95 code.xss-reflected
 web/app.js:98 code.xss-reflected
 web/app.js:102 code.xss-reflected
+api/downloads_controller.rb:3 code.path-traversal
+api/downloads_controller.rb:7 code.path-traversal
