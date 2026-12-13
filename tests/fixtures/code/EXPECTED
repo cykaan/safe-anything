@@ -326,3 +326,5 @@ web/app.js:94 code.xss-reflected
 web/app.js:95 code.xss-reflected
 web/app.js:98 code.xss-reflected
 web/app.js:102 code.xss-reflected
+api/auth.go:7 code.jwt-none
+api/auth.go:12 code.jwt-none
