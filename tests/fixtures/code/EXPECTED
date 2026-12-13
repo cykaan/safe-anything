@@ -326,3 +326,5 @@ web/app.js:94 code.xss-reflected
 web/app.js:95 code.xss-reflected
 web/app.js:98 code.xss-reflected
 web/app.js:102 code.xss-reflected
+api/Tokens.java:3 code.jwt-none
+api/Tokens.java:7 code.jwt-none
