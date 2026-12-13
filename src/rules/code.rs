@@ -884,6 +884,43 @@ pub static RULES: &[Rule] = &[
         "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
         "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
     ),
+    // PHP sends a redirect with a Location header. The request value has to follow
+    // `Location:` directly (joined with `.` or interpolated), so a fixed host or path in front
+    // of it stays quiet.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        php,
+        r#"\bheader\s*\(\s*(?:(?:'\s*(?i:location)\s*:\s*'|"\s*(?i:location)\s*:\s*")\s*\.\s*|"\s*(?i:location)\s*:\s*\{?)\$_(?:GET|POST|REQUEST|COOKIE)\b"#,
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
+    // Go: `http.Redirect(w, r, url, code)` with the url read from the request (the writer and
+    // request may be fields, like `h.w` and `h.req`), and the
+    // `c.Redirect(code, url)` form of Gin and Echo with `c.Query(...)` and the like.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        go,
+        r"\bhttp\.Redirect\(\s*[\w.]+\s*,\s*[\w.]+\s*,\s*[\w.]+\.(?:FormValue\(|PostFormValue\(|URL\.Query\(\)\.Get\()|\b\w+\.Redirect\(\s*[\w.]+\s*,\s*\w+\.(?:Query|DefaultQuery|PostForm|DefaultPostForm|QueryParam|FormValue)\(",
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
+    // Java and Kotlin servlets: `response.sendRedirect(request.getParameter(...))`, and a Spring
+    // view name built as `"redirect:" + request.getParameter(...)`. The request may be reached
+    // through fields or getters (`this.request`, `ctx.getRequest()`). In Java a match inside a
+    // string or comment is dropped in `rules.rs`.
+    rule!(
+        "code.open-redirect",
+        Medium,
+        jvm,
+        r#"\.\s*sendRedirect\s*\(\s*\w+(?:\(\s*\))?(?:\s*\.\s*\w+(?:\(\s*\))?)*\s*\.\s*getParameter\s*\(|"redirect:"\s*\+\s*\w+(?:\(\s*\))?(?:\s*\.\s*\w+(?:\(\s*\))?)*\s*\.\s*getParameter\s*\("#,
+        None,
+        "The redirect target is taken from the request, so a crafted link can send users to any site from your domain (open redirect).",
+        "Redirect only to a fixed path or a URL on an allow list; never pass request input straight to redirect."
+    ),
     // Rails: `redirect_to params[...]`. With `allow_other_host: false` Rails refuses another host
     // itself, so that form stays quiet: `rails_redirect_own_host_only` reads the whole call for
     // it, across lines, outside strings and comments.
@@ -900,7 +937,7 @@ pub static RULES: &[Rule] = &[
         "code.tls-verify-off",
         Medium,
         code,
-        r#"rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|\bverify\s*=\s*False\b|InsecureSkipVerify\s*:\s*true|CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*,\s*(?:false|0)\b|['"](?:verify_peer|verify_peer_name)['"]\s*=>\s*false\b|\bClient\s*\(\s*\[[^\]]*['"]verify['"]\s*=>\s*false\b|ServerCertificateValidationCallback\s*=[^;]*=>\s*true|(?:[^=!<>]=|=>|[\w"']:)\s*(?:::)?(?:OpenSSL::SSL::VERIFY_NONE|ssl\.CERT_NONE)\b|ssl\._create_unverified_context\s*\(|\bcheck_hostname\s*=\s*False\b"#,
+        r#"rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|\bverify\s*=\s*False\b|InsecureSkipVerify\s*:\s*true|CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*,\s*(?:false|0)\b|['"](?:verify_peer|verify_peer_name)['"]\s*=>\s*false\b|\bClient\s*\(\s*\[[^\]]*['"]verify['"]\s*=>\s*false\b|ServerCertificate(?:Custom)?ValidationCallback\s*=[^;]*=>\s*true|\bDangerousAcceptAnyServerCertificateValidator\b|(?:[^=!<>]=|=>|[\w"']:)\s*(?:::)?(?:OpenSSL::SSL::VERIFY_NONE|ssl\.CERT_NONE)\b|ssl\._create_unverified_context\s*\(|\bcheck_hostname\s*=\s*False\b"#,
         None,
         "TLS certificate checks are turned off, so anyone on the network can read or change the traffic.",
         "Keep verification on; for a private CA, pass its certificate (ca / verify=path) instead of disabling checks."
