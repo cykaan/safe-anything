@@ -326,3 +326,7 @@ web/app.js:94 code.xss-reflected
 web/app.js:95 code.xss-reflected
 web/app.js:98 code.xss-reflected
 web/app.js:102 code.xss-reflected
+api/cipher.go:10 code.weak-cipher
+api/cipher.go:11 code.weak-cipher
+api/cipher.go:12 code.weak-cipher
+api/cipher.go:13 code.weak-cipher
