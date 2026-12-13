@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Code: `code.tls-verify-off` now also reports .NET's `ServerCertificateCustomValidationCallback`
+  set to a callback that returns `true`, and any use of
+  `HttpClientHandler.DangerousAcceptAnyServerCertificateValidator`. A callback that checks the
+  `SslPolicyErrors` stays quiet (#409 by @emreocell).
 - Code: `code.path-traversal` now also reports a request value inside a `path.join(...)` or
   `path.resolve(...)` that is the first argument of `sendFile`, `readFile` and the others, like
   `res.sendFile(path.join(__dirname, req.query.name))`. The `root:` option, a join of fixed parts and
@@ -23,6 +27,9 @@
   `r.URL.Query().Get(...)`, `r.FormValue(...)` or `r.PostFormValue(...)`, and Gin's and Echo's
   `c.Redirect(code, c.Query(...))`. The writer and request may be struct fields (`h.writer`,
   `h.req`). A fixed path and `r.URL.Path` stay quiet (#470 by @cykaan).
+- Code: `code.open-redirect` now also reads PHP: a `header('Location: ' . $_GET[...])` call, with
+  `$_GET`, `$_POST`, `$_REQUEST` or `$_COOKIE` joined right after `Location:` or interpolated into it.
+  A fixed path and a value after a fixed host stay quiet (#469 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
