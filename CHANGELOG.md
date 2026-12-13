@@ -19,6 +19,10 @@
 - Config: `config.weak-tls-version` now reports an Apache `SSLProtocol all` that names no version,
   written plain, as `+all` or quoted, since it turns TLS 1.0 and 1.1 on. `-all +TLSv1.2 +TLSv1.3`,
   `all -SSLv3 -TLSv1 -TLSv1.1` and a commented-out line stay quiet (#444 by @hemanthexe).
+- Code: `code.path-traversal` now also reads PHP: `readfile`, `fopen`, `file`, `unlink`,
+  `file_put_contents`, `fpassthru`, `show_source` and `highlight_file` given request input, alone or
+  after a fixed directory, and `file_get_contents` after a fixed directory. `basename(...)` and fixed
+  paths stay quiet (#483 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
