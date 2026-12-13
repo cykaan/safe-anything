@@ -19,6 +19,10 @@
 - Config: `config.weak-tls-version` now reports an Apache `SSLProtocol all` that names no version,
   written plain, as `+all` or quoted, since it turns TLS 1.0 and 1.1 on. `-all +TLSv1.2 +TLSv1.3`,
   `all -SSLv3 -TLSv1 -TLSv1.1` and a commented-out line stay quiet (#444 by @hemanthexe).
+- Code: `code.open-redirect` now also reads Go: `http.Redirect(w, r, url, code)` with the url from
+  `r.URL.Query().Get(...)`, `r.FormValue(...)` or `r.PostFormValue(...)`, and Gin's and Echo's
+  `c.Redirect(code, c.Query(...))`. The writer and request may be struct fields (`h.writer`,
+  `h.req`). A fixed path and `r.URL.Path` stay quiet (#470 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
