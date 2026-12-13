@@ -19,6 +19,10 @@
 - Config: `config.weak-tls-version` now reports an Apache `SSLProtocol all` that names no version,
   written plain, as `+all` or quoted, since it turns TLS 1.0 and 1.1 on. `-all +TLSv1.2 +TLSv1.3`,
   `all -SSLv3 -TLSv1 -TLSv1.1` and a commented-out line stay quiet (#444 by @hemanthexe).
+- Code: `code.xss-reflected` now also reads PHP request input joined into an `echo` or `print` with
+  `.` (`echo 'Hello, ' . $_GET['name']`) or interpolated into the double-quoted string it prints
+  (`echo "Results for $_GET[q]"`). A value passed through `htmlspecialchars` and a concatenation that
+  is not printed stay quiet (#480 by @cykaan).
 - SQL: `code.sql-plaintext-password` now also reports `IDENTIFIED WITH <plugin> BY '...'`, with the plugin
   name quoted or not, like `caching_sha2_password` or `mysql_native_password`. `IDENTIFIED WITH auth_socket`
   and `AS '...'` LDAP names stay quiet (#445 by @jay23606).
