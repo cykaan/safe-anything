@@ -326,3 +326,6 @@ web/app.js:94 code.xss-reflected
 web/app.js:95 code.xss-reflected
 web/app.js:98 code.xss-reflected
 web/app.js:102 code.xss-reflected
+api/files.go:10 code.path-traversal
+api/files.go:11 code.path-traversal
+api/files.go:12 code.path-traversal
