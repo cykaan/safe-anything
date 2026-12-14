@@ -415,3 +415,7 @@ api/users_controller.rb:13 code.eval
 api/users_controller.rb:14 code.eval
 api/users_controller.rb:15 code.jwt-none
 api/handler.go:27 code.tls-verify-off
+api/Cookies.cs:1 code.insecure-cookie
+api/Cookies.cs:2 code.insecure-cookie
+api/Cookies.cs:3 code.insecure-cookie
+api/Cookies.cs:4 code.insecure-cookie
