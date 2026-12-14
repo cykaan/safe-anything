@@ -4,7 +4,7 @@
 
 - Code: `code.command-injection` now also reports PHP's backtick operator with a variable in it
   (`` $out = `ls $dir`; ``), which runs the string as a shell command like `shell_exec`. Backticks
-  quoting names inside a SQL string stay quiet.
+  quoting names inside a SQL string stay quiet (#613 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).
