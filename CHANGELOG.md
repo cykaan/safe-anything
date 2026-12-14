@@ -4,7 +4,7 @@
 
 - Code: `code.insecure-random` now also reports C#'s `new Random()` and `Random.Shared` when a
   secret-like name (token, session, key, otp...) follows within 200 characters, as for Java.
-  `RandomNumberGenerator` stays quiet.
+  `RandomNumberGenerator` stays quiet (#610 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).
