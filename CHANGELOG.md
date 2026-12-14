@@ -4,7 +4,7 @@
 
 - Code: `code.eval` now also reports `setTimeout` and `setInterval` called with a string built
   from a value (`setTimeout("show(" + id + ")", 100)`, a template with `${...}`), which the
-  browser compiles and runs like `eval`. A function, or a fixed string, stays quiet (#614 by @cykaan).
+  browser compiles and runs like `eval`. A function, or a fixed string, stays quiet (#580 by @cykaan).
 - Code: `code.command-injection` now also reports PHP's backtick operator with a variable in it
   (`` $out = `ls $dir`; ``), which runs the string as a shell command like `shell_exec`. Backticks
   quoting names inside a SQL string stay quiet (#613 by @cykaan).
