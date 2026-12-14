@@ -4,7 +4,7 @@
 
 - Code: `code.eval` now also reports `setTimeout` and `setInterval` called with a string built
   from a value (`setTimeout("show(" + id + ")", 100)`, a template with `${...}`), which the
-  browser compiles and runs like `eval`. A function, or a fixed string, stays quiet.
+  browser compiles and runs like `eval`. A function, or a fixed string, stays quiet (#614 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).
