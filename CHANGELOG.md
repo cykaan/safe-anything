@@ -4,7 +4,8 @@
 
 - Code: `code.insecure-random` now also reports PHP's `rand()`, `mt_rand()`, `uniqid()`,
   `lcg_value()` and `str_shuffle()` when the value gets a secret-like name (`$resetToken`,
-  `'otp' =>`). `random_int()` and `random_bytes()` stay quiet (#608 by @cykaan).
+  `'otp' =>`, `$config['csrf_token'] =`), in any letter case. `random_int()` and `random_bytes()`
+  stay quiet (#608 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).

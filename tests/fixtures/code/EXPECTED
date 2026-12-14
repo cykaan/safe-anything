@@ -420,3 +420,6 @@ api/random_tokens.php:3 code.insecure-random
 api/random_tokens.php:4 code.insecure-random
 api/random_tokens.php:5 code.insecure-random
 api/random_tokens.php:6 code.insecure-random
+api/random_tokens.php:12 code.insecure-random
+api/random_tokens.php:15 code.insecure-random
+api/random_tokens.php:16 code.insecure-random
