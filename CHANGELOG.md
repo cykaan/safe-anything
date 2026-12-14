@@ -4,7 +4,7 @@
 
 - Code: `code.insecure-random` now also reports Go's `math/rand` helpers (`rand.Intn`,
   `rand.Int63`, `rand.Uint64`, v2's `rand.IntN`...) when the value gets a secret-like name
-  (`resetToken := rand.Intn(1000000)`). `crypto/rand` stays quiet.
+  (`resetToken := rand.Intn(1000000)`). `crypto/rand` stays quiet (#611 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).
