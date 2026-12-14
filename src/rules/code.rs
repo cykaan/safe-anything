@@ -1216,6 +1216,20 @@ pub static RULES: &[Rule] = &[
         "CORS allows every origin. Fine for public data; risky for anything behind a login.",
         "List the origins that may call the API instead of *."
     ),
+    // PHP: `rand()`, `mt_rand()`, `uniqid()`, `lcg_value()` and `str_shuffle()` are not made for
+    // secrets (`$resetToken = mt_rand(100000, 999999)`, `'otp' => rand()`); `random_int()` and
+    // `random_bytes()` are, and `array_rand` is another name.
+    rule!(
+        "code.insecure-random",
+        Medium,
+        php,
+        r#"(?:(?:\b|_)(?i:token|secret|password|nonce|salt|session|otp|api_?key)|[a-z](?:Token|Secret|Password|Nonce|Salt|Session|Otp|Key))\w*['"]?\s*(?:=>?|:)[^\n]*\b(?:mt_rand|rand|uniqid|lcg_value|str_shuffle)\s*\("#,
+        Some(
+            r#"^\w*?(?:_(?i:count|len|length|size|timeout|delay|ttl|interval|retries|attempts|limit|index|idx|expiry|expires|lifetime|duration|seconds|secs|minutes|hours|days)|[a-z](?:Count|Len|Length|Size|Timeout|Delay|Ttl|TTL|Interval|Retries|Attempts|Limit|Index|Idx|Expiry|Expires|Lifetime|Duration|Seconds|Secs|Minutes|Hours|Days))['"]?\s*[:=]"#
+        ),
+        "A secret value is made with a non-cryptographic random generator, which can be predicted.",
+        "Use random_int() or random_bytes() for tokens, keys and session values."
+    ),
     rule!(
         "code.insecure-random",
         Medium,

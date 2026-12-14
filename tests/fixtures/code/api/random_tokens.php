@@ -1,0 +1,11 @@
+<?php
+$resetToken = mt_rand(100000, 999999);
+$otp = rand(1000, 9999);
+$session_id = uniqid();
+$apiKey = str_shuffle("abcdefghijklmnopqrstuvwxyz0123456789");
+$config = ['csrf_token' => lcg_value()];
+$safeToken = bin2hex(random_bytes(32));
+$safe_otp = random_int(100000, 999999);
+$token_length = mt_rand(16, 32);
+$tokenCount = rand(1, 5);
+$pick = $tokens[array_rand($tokens)];
