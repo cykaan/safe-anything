@@ -4,7 +4,7 @@
 
 - Code: `code.command-injection` now also reports C#'s `Process.Start` and `new ProcessStartInfo`
   when they start a shell (`cmd.exe`, `sh`, `bash`, PowerShell) with arguments built by `+` or
-  an interpolated string (`Process.Start("cmd.exe", "/c dir " + folder)`).
+  an interpolated string (`Process.Start("cmd.exe", "/c dir " + folder)`) (#612 by @cykaan).
 - MCP: `initialize` answers with a protocol version the server supports (`2025-06-18`,
   `2025-03-26` or `2024-11-05`) instead of echoing back whatever the client sent; an unknown
   or missing version gets `2025-06-18` (#492 by @anhnt256).
